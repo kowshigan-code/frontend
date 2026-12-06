@@ -1,47 +1,61 @@
-function Login() {
-  return (
-    <div style={{ padding: '20px', maxWidth: '320px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-      <h2>Login</h2>
-      <form>
+import { useState } from "react";
+import { useLocation, Link } from "react-router-dom";
 
-        
-        <div style={{ marginBottom: '12px' }}>
-          <label htmlFor="login-email" style={{ display: 'block', marginBottom: '4px' }}>
-            Email
-          </label>
+function Login() {
+  const location = useLocation();
+  const [loginData, setLoginData] = useState({
+    email: location.state?.email || "",
+    password: "",
+  });
+  const [message, setMessage] = useState("");
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setLoginData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setMessage("Login details stored in state.");
+    console.log("Login data:", loginData);
+  }
+
+  return (
+    <div className="login-page">
+      <h2 className="login-heading">Login</h2>
+
+      <form className="login-form" onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label className="form-label">Email</label>
           <input
-            id="login-email"
+            className="form-input"
             type="text"
             name="email"
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            value={loginData.email}
+            onChange={handleChange}
           />
         </div>
 
-
-
-        <div style={{ marginBottom: '12px' }}>
-          <label htmlFor="login-password" style={{ display: 'block', marginBottom: '4px' }}>
-            Password
-          </label>
+        <div className="form-group">
+          <label className="form-label">Password</label>
           <input
-            id="login-password"
-            type="text"
+            className="form-input"
+            type="password"
             name="password"
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            value={loginData.password}
+            onChange={handleChange}
           />
         </div>
 
-
-
-        <button
-          type="submit"
-          style={{ width: '100%', padding: '10px', cursor: 'pointer' }}
-        >
+        <button className="submit-btn" type="submit">
           Login
         </button>
 
-
-      </form>
+        {message && <p className="status-text">{message}</p>}
+      </form> 
     </div>
   );
 }
