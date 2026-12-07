@@ -1,62 +1,80 @@
+
 import { useState } from "react";
-import { useLocation, Link } from "react-router-dom";
 
 function Login() {
-  const location = useLocation();
-  const [loginData, setLoginData] = useState({
-    email: location.state?.email || "",
+
+  const [logindata, setLogindata] = useState({
+    email: "",
     password: "",
   });
-  const [message, setMessage] = useState("");
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setLoginData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  function handlechange(e) {
+    setLogindata({
+      ...logindata,
+      [e.target.name]: e.target.value,
+    });
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    setMessage("Login details stored in state.");
-    console.log("Login data:", loginData);
+  function handlesubmit(event) {
+    event.preventDefault();
+
+    console.log("Login Data:", logindata);
+    alert("Login details submitted!");
   }
 
   return (
-    <div className="login-page">
-      <h2 className="login-heading">Login</h2>
+    <>
+      <div className="flex flex-col justify-center items-center h-screen bg-gray-400">
 
-      <form className="login-form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label className="form-label">Email</label>
-          <input
-            className="form-input"
-            type="text"
-            name="email"
-            value={loginData.email}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Password</label>
-          <input
-            className="form-input"
-            type="password"
-            name="password"
-            value={loginData.password}
-            onChange={handleChange}
-          />
-        </div>
-
-        <button className="submit-btn" type="submit">
+        <div className="text-blue-950 font-bold text-3xl mb-2">
           Login
-        </button>
+        </div>
 
-        {message && <p className="status-text">{message}</p>}
-      </form> 
-    </div>
+        <form
+          onSubmit={handlesubmit}
+          className="flex flex-col gap-3 bg-white p-4 rounded-2xl w-fit items-center"
+        >
+
+          <label htmlFor="username" className="font-bold text-xl">
+            User Name
+          </label>
+
+          <input
+            type="email"
+            required
+            id="username"
+            placeholder="Enter your email"
+            name="email"
+            value={logindata.email}
+            onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl mb-5"
+          />
+
+          <label htmlFor="password" className="font-bold text-xl">
+            Password
+          </label>
+
+          <input
+            type="password"
+            required
+            id="password"
+            placeholder="Enter your password"
+            name="password"
+            value={logindata.password}
+            onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl"
+          />
+
+          <button
+            type="submit"
+            className="mt-10 bg-green-500 w-fit px-10 py-3 rounded-4xl"
+          >
+            Submit
+          </button>
+
+        </form>
+      </div>
+    </>
   );
 }
 

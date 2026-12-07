@@ -1,115 +1,76 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { registerschema } from "./registerschema";
 
 function Register() {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    age: "",
-  });
-  const [errors, setErrors] = useState({});
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: undefined,
-      }));
-    }
-  }
+    const navigate = useNavigate();
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const result = registerschema.safeParse(formData);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors }
+    } = useForm({
+        resolver: zodResolver(registerschema)
+    });
 
-    if (!result.success) {
-      const fieldErrors = {};
-      for (const issue of result.error.issues) {
-        const key = issue.path[0];
-        if (key && !fieldErrors[key]) {
-          fieldErrors[key] = issue.message;
-        }
-      }
-      setErrors(fieldErrors);
-      return;
-    }
+    const onSubmit1 = (data) => {
+        console.log("Registration Data:", data);
+        alert("Registration successful!");
+        navigate("/login");
+    };
 
-    setErrors({});
-    console.log("Valid register data:", result.data);
-    navigate("/login", { state: { email: result.data.email } });
-  }
+    return (
+        <div className="h-screen w-full flex justify-center items-center bg-gray-400">
 
-  return (
-    <div className="register-page">
-      <h2 className="register-heading">Register</h2>
+            <form
+                onSubmit={handleSubmit(onSubmit1)}
+                className="flex flex-col gap-2 bg-white p-10 rounded-2xl shadow-2xl shadow-black border-2"
+            >
 
-      <form className="register-form" onSubmit={handleSubmit} noValidate>
-        <div className="form-group">
-          <label className="form-label">Name</label>
-          <input
-            className="form-input"
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-          />
-          {errors.name && <p className="error-text">{errors.name}</p>}
+                <input
+                    type="text"
+                    placeholder="Enter your name"
+                    {...register("name")}
+                    className="border-2 p-2 rounded-2xl w-full"
+                />
+                <p>{errors.name?.message}</p>
+
+                <input
+                    type="email"
+                    placeholder="Enter your email"
+                    {...register("email")}
+                    className="border-2 p-2 rounded-2xl w-full"
+                />
+                <p>{errors.email?.message}</p>
+
+                <input
+                    type="password"
+                    placeholder="Enter your password"
+                    {...register("password")}
+                    className="border-2 p-2 rounded-2xl w-full"
+                />
+                <p>{errors.password?.message}</p>
+
+                <input
+                    type="number"
+                    placeholder="Enter your age"
+                    {...register("age", { valueAsNumber: true })}
+                    className="border-2 p-2 rounded-2xl w-full"
+                />
+                <p>{errors.age?.message}</p>
+
+                <button
+                    type="submit"
+                    className="bg-blue-500 rounded-4xl text-white font-bold py-2"
+                >
+                    Submit
+                </button>
+
+            </form>
         </div>
-
-        <div className="form-group">
-          <label className="form-label">Email</label>
-          <input
-            className="form-input"
-            type="text"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-          />
-          {errors.email && <p className="error-text">{errors.email}</p>}
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Password</label>
-          <input
-            className="form-input"
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-          />
-          {errors.password && <p className="error-text">{errors.password}</p>}
-        </div>
-
-        <div className="form-group">
-          <label className="form-label">Age</label>
-          <input
-            className="form-input"
-            type="number"
-            name="age"
-            value={formData.age}
-            onChange={handleChange}
-          />
-          {errors.age && <p className="error-text">{errors.age}</p>}
-        </div>
-
-        <button className="submit-btn" type="submit">
-          Register
-        </button>
-      </form>
-
-      <p className="auth-switch">
-        Already have an account? <Link className="auth-link" to="/login">Login</Link>
-      </p>
-    </div>
-  );
+    );
 }
 
 export default Register;
