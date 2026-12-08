@@ -65,7 +65,7 @@ function Register() {
                     type="submit"
                     className="bg-blue-500 rounded-4xl text-white font-bold py-2"
                 >
-                    Submit
+                     Submit
                 </button>
 
             </form>
